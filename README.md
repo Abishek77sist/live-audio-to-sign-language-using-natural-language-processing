@@ -403,9 +403,7 @@ Enable caching in Django settings
 Optimize animation file sizes
 Check network connectivity
 
-License
-This project is licensed under the MIT License - see the LICENSE file for details.
-Acknowledgments
+
 
 NLTK Team: For comprehensive natural language processing tools
 Django Community: For the robust web framework
@@ -415,19 +413,17 @@ Indian Sign Language Community: For guidance and validation
 Academic Supervisors: For project guidance and support
 
 Citations
-If you use this project in academic work, please cite:
-bibtex@software{live_audio_sign_language_converter,
-  title={Live Audio to Sign Language Converter},
-  author={[Your Name]},
-  year={2025},
-  url={https://github.com/yourusername/live-audio-sign-language-converter}
-}
+  title=Live Audio to Sign Language Converter using NLP,
+  author= ABISHEK P,
+  year=2025-2026,
+  url=https://github.com/Abishek77sist/live-audio-to-sign-language-using-natural-language-processing
+
 Contact
 
-Developer: [Your Name]
-Email: your.email@example.com
-Institution: [Your University/Institution]
-Project Guide: [Guide Name]
+Developer: ABISHEK P
+Email: abishek050205@example.com
+Institution: Sathyabama institute of science and technology
+Project Guide: Dr. M P Vaishnavee
 
 Support
 If you encounter issues or have questions:
