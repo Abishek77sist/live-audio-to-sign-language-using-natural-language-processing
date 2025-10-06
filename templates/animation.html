@@ -1,0 +1,441 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="animation-page-layout">
+    <div class="left-panel">
+        <h2 class="text-center">Enter Text (English/Tamil) or Use Mic</h2>
+
+        <div class="language-select-container text-center">
+            <label for="languageSelect">Select Language for Speech Recognition:</label>
+            <select id="languageSelect" class="styled-select">
+                <option value="en-IN">English (India)</option>
+                <option value="ta-IN">Tamil (India)</option>
+            </select>
+        </div>
+
+        <form action="" method="post" class="input-form">
+            {% csrf_token %}
+            <div class="input-group">
+                <input type="text" name="sen" class="text-input" id="speechToText" placeholder="Type in English or Tamil..." value="{{ text|default_if_none:'' }}">
+                <button type="button" name="button" class="icon-button mic-button" onclick="record()">
+                    <img src="{% static 'mic3.png' %}" alt="Microphone Icon" height="24px" width="28px" />
+                </button>
+            </div>
+            <input type="submit" name="submit" value="Convert to Sign" class="submit-button">
+        </form>
+
+        {% if text %}
+        <div class="result-details">
+            <h3>Translation Details:</h3>
+            <div class="detail-row">
+                <span class="detail-label">Original text:</span>
+                <span class="detail-value">{{ text }}</span>
+            </div>
+            {% if detected_language == 'tamil' %}
+            <div class="detail-row">
+                <span class="detail-label">Detected Language:</span>
+                <span class="detail-value detected-tamil">Tamil</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Translated to English:</span>
+                <span class="detail-value">{{ translated_text }}</span>
+            </div>
+            {% else %}
+            <div class="detail-row">
+                <span class="detail-label">Detected Language:</span>
+                <span class="detail-value detected-english">English</span>
+            </div>
+            {% endif %}
+
+            <div class="detail-row">
+                <span class="detail-label">Key words for animation:</span>
+                <div class="key-words-list">
+                    <ul id="list">
+                        {% for word in words %}
+                        <li id="word-{{ forloop.counter0 }}">{{ word }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="right-panel">
+        <h2 class="text-center">Sign Language Animation</h2>
+        <div class="video-player-controls">
+            <button class="submit-button play-pause-button" onclick="playPause()">Play/Pause</button>
+            <video id="videoPlayer" width="600" height="350" preload="auto">
+                <source src="" type="video/mp4">
+                Your browser does not support HTML5 video.
+            </video>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Constants for dynamic styling
+    const highlightColor = 'var(--success-color)'; // Green for highlight
+    const defaultColor = 'var(--text-dark)'; // Default text color
+    const highlightFontSize = '1.8em'; // Larger font size for highlighted word
+    const defaultFontSize = '1.1em'; // Default font size for words
+
+    function record(){
+        // Check if webkitSpeechRecognition is available
+        if (!('webkitSpeechRecognition' in window)) {
+            alert('Your browser does not support speech recognition. Please use Chrome browser.');
+            return;
+        }
+
+        var recognition = new webkitSpeechRecognition();
+        var selectedLanguage = document.getElementById('languageSelect').value;
+
+        recognition.lang = selectedLanguage;
+        recognition.continuous = false;
+        recognition.interimResults = false;
+
+        const micButton = document.querySelector('.mic-button');
+
+        recognition.onstart = function() {
+            console.log('Speech recognition started');
+            micButton.style.backgroundColor = 'var(--danger-color)'; // Red when recording
+            micButton.querySelector('img').style.filter = 'brightness(0) invert(1)'; // Invert icon color
+        };
+
+        recognition.onresult = function(event){
+            console.log(event);
+            var transcript = event.results[0][0].transcript;
+            document.getElementById('speechToText').value = transcript;
+            micButton.style.backgroundColor = 'var(--primary-color)';
+            micButton.querySelector('img').style.filter = 'none'; // Reset icon color
+        };
+
+        recognition.onerror = function(event) {
+            console.error('Speech recognition error:', event.error);
+            micButton.style.backgroundColor = 'var(--primary-color)';
+            micButton.querySelector('img').style.filter = 'none';
+            alert('Speech recognition error: ' + event.error);
+        };
+
+        recognition.onend = function() {
+            console.log('Speech recognition ended');
+            micButton.style.backgroundColor = 'var(--primary-color)';
+            micButton.querySelector('img').style.filter = 'none';
+        };
+
+        recognition.start();
+    }
+
+    var currentVideoIndex = 0;
+    var videoSources = [];
+    var videoListItems = [];
+    var videoPlayer = document.getElementById("videoPlayer");
+
+    function initializeVideoPlaylist() {
+        videoSources = [];
+        videoListItems = document.getElementById("list") ? document.getElementById("list").getElementsByTagName("li") : [];
+        for(let j = 0; j < videoListItems.length; j++) {
+            videoSources.push("/static/" + videoListItems[j].innerHTML + ".mp4");
+        }
+    }
+
+    function videoPlay(videoNum) {
+        // Reset all list items to default style
+        for(let k = 0; k < videoListItems.length; k++) {
+            videoListItems[k].style.color = defaultColor;
+            videoListItems[k].style.fontSize = defaultFontSize;
+        }
+
+        // Highlight current word if it exists
+        if (videoListItems[videoNum]) {
+            videoListItems[videoNum].style.color = highlightColor;
+            videoListItems[videoNum].style.fontSize = highlightFontSize;
+        }
+
+        videoPlayer.setAttribute("src", videoSources[videoNum]);
+        videoPlayer.load();
+        videoPlayer.play();
+    }
+
+    function myHandler() {
+        // Reset current word style when video ends
+        if(currentVideoIndex < videoListItems.length) {
+            videoListItems[currentVideoIndex].style.color = defaultColor;
+            videoListItems[currentVideoIndex].style.fontSize = defaultFontSize;
+        }
+
+        currentVideoIndex++;
+        if (currentVideoIndex == videoSources.length) {
+            videoPlayer.pause();
+            // Reset all styles when done
+            for(let k = 0; k < videoListItems.length; k++) {
+                videoListItems[k].style.color = defaultColor;
+                videoListItems[k].style.fontSize = defaultFontSize;
+            }
+            currentVideoIndex = 0; // Reset for replay
+        } else {
+            videoPlay(currentVideoIndex);
+        }
+    }
+
+    function playPause(){
+        if (videoPlayer.paused || videoPlayer.src === "") {
+            // If paused or no source set (first play), start from current index
+            if (videoSources.length > 0) {
+                 // Re-initialize in case words changed
+                initializeVideoPlaylist();
+                videoPlay(currentVideoIndex);
+            }
+        } else {
+            videoPlayer.pause();
+        }
+    }
+
+    // Initialize on DOMContentLoaded
+    document.addEventListener('DOMContentLoaded', function() {
+        // Set default language preference
+        var savedLanguage = localStorage.getItem('preferredLanguage');
+        if(savedLanguage) {
+            document.getElementById('languageSelect').value = savedLanguage;
+        }
+
+        // Save language preference when changed
+        document.getElementById('languageSelect').addEventListener('change', function() {
+            localStorage.setItem('preferredLanguage', this.value);
+        });
+
+        // Attach event listener once
+        videoPlayer.addEventListener('ended', myHandler, false);
+
+        // Initialize playlist on page load
+        initializeVideoPlaylist();
+
+        // Autoplay the animation if words are present after initial load (e.g., after form submission)
+        if (videoSources.length > 0 && "{{ text }}" !== "") {
+            play();
+        }
+    });
+</script>
+
+<style>
+    .animation-page-layout {
+        display: flex;
+        flex-wrap: wrap; /* Allows panels to stack on smaller screens */
+        gap: 30px; /* Space between the two main panels */
+    }
+
+    .left-panel, .right-panel {
+        flex: 1; /* Both panels take equal width */
+        min-width: 300px; /* Minimum width before wrapping */
+        background-color: #fff;
+        padding: 25px;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+    }
+
+    .language-select-container {
+        margin-bottom: 25px;
+    }
+
+    .styled-select {
+        padding: 10px 15px;
+        border: 1px solid var(--border-color);
+        border-radius: 5px;
+        background-color: #f8f8f8;
+        font-size: 1em;
+        color: var(--text-dark);
+        width: 100%;
+        max-width: 300px;
+        cursor: pointer;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .styled-select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+        outline: none;
+    }
+
+    .input-form {
+        margin-bottom: 30px;
+    }
+
+    .input-group {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .text-input {
+        flex-grow: 1; /* Takes up most of the space */
+        padding: 12px;
+        border: 1px solid var(--border-color);
+        border-right: none; /* Blends with button */
+        border-radius: 5px 0 0 5px;
+        font-size: 1em;
+        color: var(--text-dark);
+        height: 40px; /* Fixed height for alignment */
+        box-sizing: border-box; /* Include padding/border in width */
+    }
+
+    .icon-button {
+        background-color: var(--primary-color);
+        border: 1px solid var(--primary-color);
+        border-radius: 0 5px 5px 0;
+        padding: 8px 12px;
+        cursor: pointer;
+        transition: background-color 0.3s ease, transform 0.2s ease;
+        height: 40px; /* Match height of text input */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0; /* Prevents button from shrinking */
+    }
+
+    .icon-button:hover {
+        background-color: var(--hover-light);
+        transform: translateY(0); /* No vertical transform for this button */
+    }
+
+    .icon-button img {
+        display: block; /* Remove extra space below image */
+        filter: brightness(0) invert(1); /* Makes icon white */
+    }
+
+    .submit-button {
+        margin-top: 15px;
+        width: auto; /* Allow button to size based on content */
+        min-width: 180px;
+        padding: 12px 25px;
+        border-radius: 5px;
+        font-size: 1.1em;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block; /* For centering or alignment */
+        text-align: center;
+    }
+    .submit-button.play-pause-button {
+        margin-bottom: 20px;
+    }
+
+
+    .result-details {
+        margin-top: 30px;
+        background-color: var(--background-light);
+        padding: 20px;
+        border-radius: var(--border-radius);
+        border: 1px solid var(--border-color);
+    }
+
+    .result-details h3 {
+        color: var(--secondary-color);
+        font-size: 1.4em;
+        margin-bottom: 20px;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 10px;
+    }
+
+    .detail-row {
+        display: flex;
+        margin-bottom: 10px;
+        align-items: baseline;
+    }
+
+    .detail-label {
+        font-weight: 600;
+        color: var(--text-dark);
+        flex-basis: 180px; /* Fixed width for labels */
+        flex-shrink: 0;
+        padding-right: 10px;
+    }
+
+    .detail-value {
+        color: var(--text-dark);
+        flex-grow: 1;
+    }
+
+    .detected-tamil {
+        color: var(--danger-color); /* Indicative color for Tamil detection */
+        font-weight: 600;
+    }
+
+    .detected-english {
+        color: var(--success-color); /* Indicative color for English detection */
+        font-weight: 600;
+    }
+
+    .key-words-list ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-wrap: wrap; /* Allow words to wrap */
+        gap: 10px; /* Space between words */
+        font-size: 1.1em; /* Default font size */
+    }
+
+    .key-words-list li {
+        padding: 5px 10px;
+        background-color: #f0f0f0;
+        border-radius: 4px;
+        transition: color 0.3s ease, font-size 0.3s ease;
+        white-space: nowrap; /* Prevent word break */
+        color: var(--text-dark); /* Default color for words */
+        font-size: var(--default-font-size);
+    }
+
+    .video-player-controls {
+        text-align: center;
+    }
+
+    #videoPlayer {
+        width: 100%;
+        max-width: 600px;
+        height: auto;
+        border: 2px solid var(--border-color);
+        border-radius: var(--border-radius);
+        margin-top: 20px;
+        background-color: #000; /* Black background for video */
+    }
+
+    /* Adjust layout for smaller screens */
+    @media (max-width: 768px) {
+        .animation-page-layout {
+            flex-direction: column;
+        }
+        .left-panel, .right-panel {
+            min-width: auto;
+        }
+        .input-group {
+            flex-direction: row; /* Keep input and mic button side by side */
+            flex-wrap: nowrap;
+        }
+        .text-input {
+            border-radius: 5px 0 0 5px;
+            border-right: none;
+        }
+        .icon-button {
+            border-radius: 0 5px 5px 0;
+        }
+        .submit-button {
+            width: 100%;
+            margin-left: 0;
+            margin-right: 0;
+            margin-bottom: 15px; /* Add space below button */
+        }
+        .detail-row {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .detail-label {
+            flex-basis: auto;
+            margin-bottom: 5px;
+            padding-right: 0;
+        }
+        .key-words-list ul {
+            justify-content: flex-start;
+        }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="form-container">
+    <h1>Sign Up</h1>
+    <form class="site-form" action="." method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-field">
+                {{ field.label_tag }}
+                {{ field }}
+                {% if field.help_text %}
+                    <small class="help-text">{{ field.help_text }}</small>
+                {% endif %}
+                {% for error in field.errors %}
+                    <span class="errorlist">{{ error }}</span>
+                {% endfor %}
+            </div>
+        {% endfor %}
+        {% if form.non_field_errors %}
+            {% for error in form.non_field_errors %}
+                <span class="errorlist">{{ error }}</span>
+            {% endfor %}
+        {% endif %}
+        <input type="submit" value="Sign Up" class="submit-button">
+    </form>
+</div>
+{% endblock %}

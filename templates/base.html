@@ -1,0 +1,350 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio To Sign Language Converter</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4CAF50; /* A fresh green, professional and clean */
+            --secondary-color: #333; /* Dark charcoal for text and accents */
+            --accent-color: #FFC107; /* A warm amber for highlights */
+            --background-dark: #2C3E50; /* Dark blue-grey for main background */
+            --background-light: #ECF0F1; /* Light grey for content backgrounds */
+            --text-light: #ECF0F1;
+            --text-dark: #333;
+            --border-color: #BDC3C7; /* Light grey border */
+            --hover-light: #5cb85c;
+            --hover-dark: #2980B9;
+            --danger-color: #E74C3C;
+            --success-color: #2ECC71;
+            --font-family: 'Poppins', sans-serif;
+            --box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            --border-radius: 8px;
+        }
+
+        body {
+            font-family: var(--font-family);
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background-color: var(--secondary-color);
+            padding: 15px 30px;
+            color: var(--text-light);
+            box-shadow: var(--box-shadow);
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 2.2em;
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        .nav {
+            list-style-type: none;
+            margin: 0;
+            padding: 0;
+            background-color: var(--primary-color);
+            display: flex; /* Use flexbox for navigation */
+            justify-content: center; /* Center align nav items */
+            box-shadow: var(--box-shadow);
+            flex-wrap: wrap; /* Allow nav items to wrap on smaller screens */
+        }
+
+        .nav li {
+            margin: 0;
+        }
+
+        .nav a {
+            display: block;
+            color: var(--text-light);
+            font-size: 1.1em;
+            font-weight: 500;
+            padding: 15px 20px;
+            text-decoration: none;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .nav a:hover,
+        .nav a.active {
+            background-color: var(--hover-dark);
+            color: var(--accent-color);
+        }
+
+        .wrapper {
+            flex: 1; /* Allows content to take available space */
+            padding: 20px;
+            max-width: 1200px;
+            margin: 20px auto;
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding-bottom: 40px; /* Space for content above footer */
+        }
+
+        /* Forms Styling */
+        .form-container {
+            max-width: 500px;
+            margin: 40px auto;
+            padding: 30px;
+            background-color: #fff;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        .form-container h1 {
+            font-size: 2em;
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+        }
+
+        .form-container label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        .form-container input[type="text"],
+        .form-container input[type="password"],
+        .form-container input[type="email"],
+        .form-container textarea,
+        .form-container select {
+            width: calc(100% - 20px);
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-family: var(--font-family);
+            font-size: 1em;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .form-container input[type="text"]:focus,
+        .form-container input[type="password"]:focus,
+        .form-container input[type="email"]:focus,
+        .form-container textarea:focus,
+        .form-container select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+            outline: none;
+        }
+
+        .form-container input[type="submit"],
+        .button,
+        .submit-button { /* General button styles */
+            display: block;
+            width: 100%;
+            padding: 12px 20px;
+            background-color: var(--primary-color);
+            color: var(--text-light);
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .form-container input[type="submit"]:hover,
+        .button:hover,
+        .submit-button:hover {
+            background-color: var(--hover-light);
+            transform: translateY(-2px);
+        }
+
+        .errorlist {
+            color: var(--danger-color);
+            font-weight: 500;
+            margin-bottom: 15px;
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .errorlist li {
+            margin-bottom: 5px;
+        }
+
+        /* Specific styles for elements often found in content pages */
+        h2 {
+            color: var(--primary-color);
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        h3 {
+             color: var(--secondary-color);
+             font-size: 1.4em;
+             margin-bottom: 20px;
+             font-weight: 600;
+         }
+
+
+        hr {
+            border: none;
+            border-top: 1px solid var(--border-color);
+            margin: 25px 0;
+        }
+
+        .content-section p, .content-section ul li {
+            color: var(--text-dark);
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .content-section ul {
+            list-style: disc; /* Use a proper bullet style */
+            padding-left: 20px;
+        }
+
+        .content-section ul li {
+            margin-bottom: 5px;
+        }
+
+        /* Utility classes */
+        .text-center {
+            text-align: center;
+        }
+
+        .video-container {
+            margin: 20px auto;
+            text-align: center;
+        }
+
+        .center-block {
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Footer */
+        .footer {
+            background-color: var(--secondary-color);
+            color: var(--text-light);
+            text-align: center;
+            padding: 20px;
+            margin-top: auto; /* Pushes footer to the bottom */
+            box-shadow: 0 -4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav {
+                flex-direction: column;
+                align-items: center;
+            }
+            .nav a {
+                padding: 12px 15px;
+                font-size: 1em;
+            }
+            .header h1 {
+                font-size: 1.8em;
+            }
+            .wrapper {
+                margin: 10px auto;
+                padding: 15px;
+            }
+            .form-container {
+                margin: 20px auto;
+                padding: 20px;
+            }
+            /* Animation page specific responsiveness */
+            .split {
+                width: 100% !important;
+                position: relative;
+                border-right: none !important;
+                border-left: none !important;
+                padding-top: 0;
+            }
+            .split.right {
+                margin-top: 30px;
+            }
+            #videoPlayer {
+                width: 100% !important;
+                height: auto !important;
+            }
+            .mytext {
+                width: calc(100% - 130px); /* Adjust width for mic button */
+                margin-left: 0;
+            }
+            .mic, .submit {
+                height: 40px; /* Slightly smaller buttons */
+                font-size: 1.0em;
+            }
+            .mic {
+                width: 4em;
+            }
+            .submit {
+                width: 120px;
+            }
+            table td {
+                display: block;
+                width: 100%;
+                text-align: left;
+            }
+            table ul#list {
+                padding-left: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .mytext {
+                width: calc(100% - 100px); /* Further adjust for very small screens */
+            }
+            .mic {
+                width: 3.5em;
+            }
+            .submit {
+                width: 100px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>Audio To Sign Language Converter</h1>
+    </header>
+    <nav>
+        <ul class="nav">
+            <li><a href="{% url 'home' %}">Home</a></li>
+            <li><a href="{% url 'animation' %}">Converter</a></li>
+            {% if not user.is_authenticated %}
+            <li><a href="{% url 'signup' %}">Sign Up</a></li>
+            <li><a href="{% url 'login' %}">Log-in</a></li>
+            {% else %}
+            <li><a href="{% url 'logout' %}">Log-Out</a></li>
+            {% endif %}
+            <li><a href="{% url 'contact' %}">Contact</a></li>
+            <li><a href="{% url 'about' %}">About</a></li>
+        </ul>
+    </nav>
+
+    <main class="wrapper">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2025 Audio To Sign Language Converter. All rights reserved.</p>
+    </footer>
+</body>
+</html>
